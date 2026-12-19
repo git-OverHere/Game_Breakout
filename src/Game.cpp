@@ -11,6 +11,8 @@
 #include <vector>
 #include <algorithm>
 #include <iostream>
+#include <soloud/soloud.h>
+#include <soloud/soloud_wavstream.h>
 
 
 Core::SpriteRenderer *Renderer;
@@ -28,6 +30,9 @@ Engine::ParticleGenerator *Particles;
 // define the post processor
 Core::PostProcessor *Effects;
 float ShakeTime = 0.0f;
+// define sound engine
+SoLoud::Soloud SoundEngine;
+SoLoud::WavStream bgMusic;
 
 Game::Game(unsigned int width, unsigned int height)
     : State(GAME_ACTIVE), Keys(), Width(width), Height(height)
@@ -95,6 +100,11 @@ void Game::Init()
     );
     // load effects
     Effects = new Core::PostProcessor(Core::ResourceManager::GetShader("postprocessing"), this->Width, this->Height);
+    // load sounds
+    SoundEngine.init();
+    bgMusic.load("assets/music/breakout.mp3");
+    bgMusic.setLooping(true);
+    SoundEngine.playBackground(bgMusic);
     // load levels
     Engine::GameLevel one; one.Load("assets/levels/standard.lvl", this->Width, this->Height / 2);
     Engine::GameLevel two; two.Load("assets/levels/small_gaps.lvl", this->Width, this->Height / 2);
