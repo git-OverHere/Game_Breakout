@@ -88,6 +88,7 @@ Shader ResourceManager::loadShaderFromFile(const char *vShaderFile, const char *
 
 Texture2D ResourceManager::loadTextureFromFile(const char *file, bool alpha)
 {
+    std::cout << "Loading texture from file: " << file << std::endl;
     // create texture object
     Texture2D texture;
     if (alpha)

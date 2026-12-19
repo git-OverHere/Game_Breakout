@@ -25,9 +25,19 @@ endif()
 # Include external libraries (e.g. glad, GLFW ...)
 target_include_directories(${EXE_NAME} PRIVATE external)
 
+# Library directory
+target_link_directories(${EXE_NAME} PRIVATE "${CMAKE_SOURCE_DIR}/lib")
+# Link libraries
+target_link_libraries(${EXE_NAME} PRIVATE
+    glfw3
+    soloud
+    winmm
+    ole32
+    uuid
+)
+
 # Handles linking GLFW to the project statically
 target_compile_definitions(${EXE_NAME} PRIVATE GLFW_STATIC)
-target_link_libraries(${EXE_NAME} PRIVATE "${CMAKE_SOURCE_DIR}/external/GLFW/lib/libglfw3.a")
 
 # Include my own headers
 target_include_directories(${EXE_NAME} PRIVATE include)
