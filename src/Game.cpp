@@ -13,6 +13,7 @@
 #include <iostream>
 #include <soloud/soloud.h>
 #include <soloud/soloud_wavstream.h>
+#include <soloud/soloud_wav.h>
 
 
 Core::SpriteRenderer *Renderer;
@@ -33,6 +34,11 @@ float ShakeTime = 0.0f;
 // define sound engine
 SoLoud::Soloud SoundEngine;
 SoLoud::WavStream bgMusic;
+SoLoud::Wav nonSolidHitSound;
+SoLoud::Wav solidHitSound;
+SoLoud::Wav powerupSound;
+SoLoud::Wav bounceSound;
+
 
 Game::Game(unsigned int width, unsigned int height)
     : State(GAME_ACTIVE), Keys(), Width(width), Height(height)
@@ -100,11 +106,16 @@ void Game::Init()
     );
     // load effects
     Effects = new Core::PostProcessor(Core::ResourceManager::GetShader("postprocessing"), this->Width, this->Height);
-    // load sounds
+    // load bg music
     SoundEngine.init();
     bgMusic.load("assets/music/breakout.mp3");
     bgMusic.setLooping(true);
     SoundEngine.playBackground(bgMusic);
+    // load sounds
+    nonSolidHitSound.load("assets/sounds/bleep.mp3");
+    solidHitSound.load("assets/sounds/solid.wav");
+    powerupSound.load("assets/sounds/powerup.wav");
+    bounceSound.load("assets/sounds/bleep.wav");
     // load levels
     Engine::GameLevel one; one.Load("assets/levels/standard.lvl", this->Width, this->Height / 2);
     Engine::GameLevel two; two.Load("assets/levels/small_gaps.lvl", this->Width, this->Height / 2);
@@ -252,11 +263,13 @@ void Game::DoCollisions()
         {
             box.Destroyed = true;
             this->SpawnPowerUps(box);
+            SoundEngine.play(nonSolidHitSound);
         }
         else
         {   // if block is solid, enable shake effect
             ShakeTime = 0.05f;
             Effects->Shake = true;
+            SoundEngine.play(solidHitSound);
         }
         // collision resolution
         Direction dir = std::get<1>(collision);
@@ -299,6 +312,7 @@ void Game::DoCollisions()
         Ball->Velocity.y = -1.0f * abs(Ball->Velocity.y);
         Ball->Velocity = glm::normalize(Ball->Velocity) * glm::length(oldVelocity);
         Ball->Stuck = Ball->Sticky;
+        SoundEngine.play(bounceSound);
     }
     // check powerup collision
     for (Engine::PowerUp &powerUp : this->PowerUps)
@@ -313,6 +327,7 @@ void Game::DoCollisions()
             ActivatePowerUp(powerUp);
             powerUp.Destroyed = true;
             powerUp.Activated = true;
+            SoundEngine.play(powerupSound);
         }
     }
 }
