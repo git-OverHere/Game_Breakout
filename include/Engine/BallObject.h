@@ -12,6 +12,7 @@ namespace Engine
             float Radius;
             bool Stuck;
             bool Sticky, PassThrough;
+            bool HitBoundary;
 
             BallObject();
             BallObject(glm::vec2 pos, float radius, glm::vec2 velocity, Core::Texture2D sprite);

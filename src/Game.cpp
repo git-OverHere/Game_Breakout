@@ -122,11 +122,13 @@ void Game::Init()
     Engine::GameLevel two; two.Load("assets/levels/small_gaps.lvl", this->Width, this->Height / 2);
     Engine::GameLevel three; three.Load("assets/levels/space_invader.lvl", this->Width, this->Height / 2);
     Engine::GameLevel four; four.Load("assets/levels/bounce_galore.lvl", this->Width, this->Height / 2);
+    Engine::GameLevel five; five.Load("assets/levels/ai_made.lvl", this->Width, this->Height / 2);
     this->Levels.push_back(one);
     this->Levels.push_back(two);
     this->Levels.push_back(three);
     this->Levels.push_back(four);
-    this->Level = 1;
+    this->Levels.push_back(five);
+    this->Level = 4;
 }
 
 bool ShouldSpawn(unsigned int chance)
@@ -179,6 +181,9 @@ bool isOtherPowerUpActive(std::vector<Engine::PowerUp> &powerUps, std::string ty
 void Game::Update(float dt)
 {
     Ball->Move(dt, this->Width);
+    if (Ball->HitBoundary) {
+        SoundEngine.play(solidHitSound);
+    }
     this->DoCollisions();
     Particles->Update(dt, *Ball, 2, glm::vec2(Ball->Radius / 2.0f));
     this->UpdatePowerUps(dt);
