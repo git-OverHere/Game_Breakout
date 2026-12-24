@@ -10,6 +10,10 @@
 
 #include <vector>
 #include <algorithm>
+#include <iostream>
+#include <soloud/soloud.h>
+#include <soloud/soloud_wavstream.h>
+#include <soloud/soloud_wav.h>
 
 
 Core::SpriteRenderer *Renderer;
@@ -27,6 +31,14 @@ Engine::ParticleGenerator *Particles;
 // define the post processor
 Core::PostProcessor *Effects;
 float ShakeTime = 0.0f;
+// define sound engine
+SoLoud::Soloud SoundEngine;
+SoLoud::WavStream bgMusic;
+SoLoud::Wav nonSolidHitSound;
+SoLoud::Wav solidHitSound;
+SoLoud::Wav powerupSound;
+SoLoud::Wav bounceSound;
+
 
 Game::Game(unsigned int width, unsigned int height)
     : State(GAME_ACTIVE), Keys(), Width(width), Height(height)
@@ -72,6 +84,7 @@ void Game::Init()
     Core::ResourceManager::LoadTexture("assets/textures/powerup_confuse.png", true, "powerup_confuse");
     Core::ResourceManager::LoadTexture("assets/textures/powerup_chaos.png", true, "powerup_chaos");
     Core::ResourceManager::LoadTexture("assets/textures/powerup_passthrough.png", true, "powerup_passthrough");
+    std::cout << "Finished loading textures" << std::endl;
     // load player
     glm::vec2 playerPos = glm::vec2(
         this->Width / 2.0f - PLAYER_SIZE.x / 2.0f,
@@ -93,6 +106,16 @@ void Game::Init()
     );
     // load effects
     Effects = new Core::PostProcessor(Core::ResourceManager::GetShader("postprocessing"), this->Width, this->Height);
+    // load bg music
+    SoundEngine.init();
+    bgMusic.load("assets/music/breakout.mp3");
+    bgMusic.setLooping(true);
+    SoundEngine.playBackground(bgMusic);
+    // load sounds
+    nonSolidHitSound.load("assets/sounds/bleep.mp3");
+    solidHitSound.load("assets/sounds/solid.wav");
+    powerupSound.load("assets/sounds/powerup.wav");
+    bounceSound.load("assets/sounds/bleep.wav");
     // load levels
     Engine::GameLevel one; one.Load("assets/levels/standard.lvl", this->Width, this->Height / 2);
     Engine::GameLevel two; two.Load("assets/levels/small_gaps.lvl", this->Width, this->Height / 2);
@@ -102,7 +125,7 @@ void Game::Init()
     this->Levels.push_back(two);
     this->Levels.push_back(three);
     this->Levels.push_back(four);
-    this->Level = 3;
+    this->Level = 1;
 }
 
 bool ShouldSpawn(unsigned int chance)
@@ -240,11 +263,13 @@ void Game::DoCollisions()
         {
             box.Destroyed = true;
             this->SpawnPowerUps(box);
+            SoundEngine.play(nonSolidHitSound);
         }
         else
         {   // if block is solid, enable shake effect
             ShakeTime = 0.05f;
             Effects->Shake = true;
+            SoundEngine.play(solidHitSound);
         }
         // collision resolution
         Direction dir = std::get<1>(collision);
@@ -287,6 +312,7 @@ void Game::DoCollisions()
         Ball->Velocity.y = -1.0f * abs(Ball->Velocity.y);
         Ball->Velocity = glm::normalize(Ball->Velocity) * glm::length(oldVelocity);
         Ball->Stuck = Ball->Sticky;
+        SoundEngine.play(bounceSound);
     }
     // check powerup collision
     for (Engine::PowerUp &powerUp : this->PowerUps)
@@ -301,6 +327,7 @@ void Game::DoCollisions()
             ActivatePowerUp(powerUp);
             powerUp.Destroyed = true;
             powerUp.Activated = true;
+            SoundEngine.play(powerupSound);
         }
     }
 }

@@ -28,10 +28,7 @@ void Texture2D::Generate(unsigned int width, unsigned int height, unsigned char*
 {
   this->Width = width;
   this->Height = height;
-  if (data == nullptr)
-  {
-    std::cerr << "ERROR::TEXTURE_GENERATION: Invalid data received during generation." << std::endl;
-  }
+
 
   // set Texture wrap and filter modes
   glBindTexture(GL_TEXTURE_2D, this->ID);
