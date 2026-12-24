@@ -14,6 +14,7 @@
 #include <soloud/soloud.h>
 #include <soloud/soloud_wavstream.h>
 #include <soloud/soloud_wav.h>
+#include <freetype/ft2build.h>
 
 
 Core::SpriteRenderer *Renderer;
@@ -254,6 +255,7 @@ void Game::Render()
 
 void Game::DoCollisions()
 {
+    // check block collisions
     for (Engine::GameObject &box : this->Levels[this->Level].Bricks)
     {
         if (box.Destroyed) continue;
