@@ -23,12 +23,16 @@ if (WIN32)
 endif()
 
 # Include external libraries (e.g. glad, GLFW ...)
-target_include_directories(${EXE_NAME} PRIVATE external)
+target_include_directories(${EXE_NAME} PRIVATE 
+    external
+    external/freetype
+)
 
 # Library directory
 target_link_directories(${EXE_NAME} PRIVATE "${CMAKE_SOURCE_DIR}/lib")
 # Link libraries
 target_link_libraries(${EXE_NAME} PRIVATE
+    freetype
     glfw3
     soloud
     winmm
