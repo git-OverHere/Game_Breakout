@@ -34,6 +34,7 @@ class Game
         // level state
         std::vector<Engine::GameLevel> Levels;
         unsigned int Level;
+        unsigned int Lives;
         // powerups
         std::vector<Engine::PowerUp> PowerUps;
 

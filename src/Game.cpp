@@ -7,6 +7,7 @@
 #include "Engine/cc.h"
 #include "Engine/ParticleGenerator.h"
 #include "Core/PostProcessor.h"
+#include "Core/TextRenderer.h"
 
 #include <vector>
 #include <algorithm>
@@ -14,7 +15,7 @@
 #include <soloud/soloud.h>
 #include <soloud/soloud_wavstream.h>
 #include <soloud/soloud_wav.h>
-#include <freetype/ft2build.h>
+#include <sstream>
 
 
 Core::SpriteRenderer *Renderer;
@@ -32,6 +33,8 @@ Engine::ParticleGenerator *Particles;
 // define the post processor
 Core::PostProcessor *Effects;
 float ShakeTime = 0.0f;
+// define texts
+Core::TextRenderer *Text;
 // define sound engine
 SoLoud::Soloud SoundEngine;
 SoLoud::WavStream bgMusic;
@@ -42,7 +45,7 @@ SoLoud::Wav bounceSound;
 
 
 Game::Game(unsigned int width, unsigned int height)
-    : State(GAME_ACTIVE), Keys(), Width(width), Height(height)
+    : State(GAME_ACTIVE), Keys(), Width(width), Height(height), Lives(3)
 {}
 
 Game::~Game()
@@ -107,6 +110,9 @@ void Game::Init()
     );
     // load effects
     Effects = new Core::PostProcessor(Core::ResourceManager::GetShader("postprocessing"), this->Width, this->Height);
+    // load text
+    Text = new Core::TextRenderer(this->Width, this->Height);
+    Text->Load("assets/fonts/OCRAEXT.TTF", 24);
     // load bg music
     SoundEngine.init();
     bgMusic.load("assets/music/breakout.mp3");
@@ -128,7 +134,7 @@ void Game::Init()
     this->Levels.push_back(three);
     this->Levels.push_back(four);
     this->Levels.push_back(five);
-    this->Level = 4;
+    this->Level = 3;
 }
 
 bool ShouldSpawn(unsigned int chance)
@@ -177,7 +183,6 @@ bool isOtherPowerUpActive(std::vector<Engine::PowerUp> &powerUps, std::string ty
     return false;
 }
 
-
 void Game::Update(float dt)
 {
     Ball->Move(dt, this->Width);
@@ -187,9 +192,15 @@ void Game::Update(float dt)
     this->DoCollisions();
     Particles->Update(dt, *Ball, 2, glm::vec2(Ball->Radius / 2.0f));
     this->UpdatePowerUps(dt);
-    if (Ball->Position.y >= this->Height)
+    if (Ball->Position.y >= this->Height) // did ball reach bottom edge?
     {
-        this->ResetLevel();
+        --this->Lives;
+        // did the player lose all his lives? : Game over
+        if (this-> Lives == 0)
+        {
+            this->ResetLevel();
+            this->State = GAME_MENU;
+        }
         this->ResetPlayer();
     }
     if (ShakeTime > 0.0f)
@@ -253,8 +264,12 @@ void Game::Render()
         // draw ball
         Particles->Draw();
         Ball->Draw(*Renderer);
+        // end post processing
         Effects->EndRender();
         Effects->Render(glfwGetTime());
+        // draw texts
+        std::stringstream ss; ss << this->Lives;
+        Text->RenderText("Lives:" + ss.str(), 5.0f, 5.0f, 1.0f);
     }
 }
 
@@ -349,6 +364,7 @@ void Game::ResetLevel()
         this->Levels[2].Load("assets/levels/space_invader.lvl",  this->Width, this->Height / 2);
     else if (this->Level == 3)
         this->Levels[3].Load("assets/levels/bounce_galore.lvl", this->Width, this->Height / 2);
+    this->Lives = 3;
 }
 
 void Game::ResetPlayer()
