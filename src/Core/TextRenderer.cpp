@@ -5,13 +5,6 @@
 
 using namespace Core;
 
-#define CHECK_GL_ERROR(label) \
-{ \
-    GLenum error = glGetError(); \
-    if (error != GL_NO_ERROR) \
-        std::cout << label << " Error: " << error << std::endl; \
-}
-
 TextRenderer::TextRenderer(unsigned int width, unsigned int height)
 {
     // load and configure shader
@@ -96,7 +89,6 @@ void TextRenderer::RenderText(std::string text, float x, float y, float scale, g
 {
     // activate corresponding render state
     this->TextShader.use();
-    CHECK_GL_ERROR("Shader use");
     this->TextShader.setFloat3("textColor", color.x, color.y, color.z);
     glActiveTexture(GL_TEXTURE0);
     glBindVertexArray(this->VAO);

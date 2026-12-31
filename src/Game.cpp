@@ -45,7 +45,7 @@ SoLoud::Wav bounceSound;
 
 
 Game::Game(unsigned int width, unsigned int height)
-    : State(GAME_ACTIVE), Keys(), Width(width), Height(height), Lives(3)
+    : State(GAME_MENU), Keys(), Width(width), Height(height), Lives(3)
 {}
 
 Game::~Game()
@@ -88,7 +88,6 @@ void Game::Init()
     Core::ResourceManager::LoadTexture("assets/textures/powerup_confuse.png", true, "powerup_confuse");
     Core::ResourceManager::LoadTexture("assets/textures/powerup_chaos.png", true, "powerup_chaos");
     Core::ResourceManager::LoadTexture("assets/textures/powerup_passthrough.png", true, "powerup_passthrough");
-    std::cout << "Finished loading textures" << std::endl;
     // load player
     glm::vec2 playerPos = glm::vec2(
         this->Width / 2.0f - PLAYER_SIZE.x / 2.0f,
@@ -128,13 +127,11 @@ void Game::Init()
     Engine::GameLevel two; two.Load("assets/levels/small_gaps.lvl", this->Width, this->Height / 2);
     Engine::GameLevel three; three.Load("assets/levels/space_invader.lvl", this->Width, this->Height / 2);
     Engine::GameLevel four; four.Load("assets/levels/bounce_galore.lvl", this->Width, this->Height / 2);
-    Engine::GameLevel five; five.Load("assets/levels/ai_made.lvl", this->Width, this->Height / 2);
     this->Levels.push_back(one);
     this->Levels.push_back(two);
     this->Levels.push_back(three);
     this->Levels.push_back(four);
-    this->Levels.push_back(five);
-    this->Level = 3;
+    this->Level = 2;
 }
 
 bool ShouldSpawn(unsigned int chance)
@@ -241,11 +238,32 @@ void Game::ProcessInput(float dt)
         if (this->Keys[GLFW_KEY_SPACE])
             Ball->Stuck = false;
     }
+    if (this->State == GAME_MENU)
+    {
+        if (this->Keys[GLFW_KEY_ENTER] && !this->KeysProcessed[GLFW_KEY_ENTER])
+        {
+            this->State = GAME_ACTIVE;
+            this->KeysProcessed[GLFW_KEY_ENTER] = true;
+        }
+        if (this->Keys[GLFW_KEY_W] && !this->KeysProcessed[GLFW_KEY_W])
+        {
+            this->Level = (this->Level + 1) % 4;
+            this->KeysProcessed[GLFW_KEY_W] = true;
+        }
+        if (this->Keys[GLFW_KEY_S] && !this->KeysProcessed[GLFW_KEY_S])
+        {
+            if (this->Level > 0)
+            --this->Level;
+            else
+                this->Level = 3;
+            this->KeysProcessed[GLFW_KEY_S] = true;
+        }
+    }
 }
 
 void Game::Render()
 {
-    if (this->State == GAME_ACTIVE)
+    if (this->State == GAME_ACTIVE || this->State == GAME_MENU || this->State == GAME_WIN)
     {
         Effects->BeginRender();
         // draw background
@@ -270,6 +288,11 @@ void Game::Render()
         // draw texts
         std::stringstream ss; ss << this->Lives;
         Text->RenderText("Lives:" + ss.str(), 5.0f, 5.0f, 1.0f);
+    }
+    if (this->State == GAME_MENU)
+    {
+        Text->RenderText("Press ENTER to start", 250.f, Height / 2, 1.0f);
+        Text->RenderText("Press W or S to select level", 245.0f, Height / 2 + 20.0f, 0.75f);
     }
 }
 

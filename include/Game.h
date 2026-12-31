@@ -30,6 +30,7 @@ class Game
         // game state
         GameState State;
         bool Keys[1024];
+        bool KeysProcessed[1024];
         unsigned int Width, Height;
         // level state
         std::vector<Engine::GameLevel> Levels;
